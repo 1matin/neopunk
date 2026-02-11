@@ -119,6 +119,7 @@ _ABBREVS = {# {{{
     "cert": "certs",
     "cp": "copy",
     "coo": "cookies",
+    "cls": "clear",
     "f": "forward",
     "g": "go",
     "h": "history",
@@ -1426,6 +1427,10 @@ class GeminiClient(cmd.Cmd):
             self._go_to_url("https://xkcd.com/%s"%words[0])
         else:
             print(_("Please enter the number of the XKCD comic you want to see"))
+            
+    def do_clear(self, arg):
+        """Clear the terminal screen."""
+        os.system('cls' if os.name == 'nt' else 'clear')
 
     def do_gus(self, line):
         """Submit a search query to the geminispace.info search engine."""
