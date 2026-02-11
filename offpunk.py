@@ -141,6 +141,7 @@ _ABBREVS = {# {{{
     "u": "up",
     "v": "view",
     "w": "wikipedia",
+    "wiki": "wikipedia",
     "wen": "wikipedia en",
     "wfr": "wikipedia fr",
     "wes": "wikipedia es",
