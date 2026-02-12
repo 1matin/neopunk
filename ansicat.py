@@ -127,9 +127,9 @@ def inline_image(img_file, width):
             return ansi_img
     if CMDS["chafa"]:
         # -O 0 remove optimisation and allows every line to be the same length
-        inlines.append(CMDS["chafa"] + " -O 0 --bg white -t 1 -s %s -f symbols --animate=off")
-    if CMDS["timg"]:
-        inlines.append(CMDS["timg"] + " --frames=1 -p q -g %sx1000")
+        inlines.append("chafa -O 0 -t 1 -s %s -f sixel --animate=off")
+    if _HAS_TIMG:
+        inlines.append("timg --frames=1 -p q -g %sx1000")
     image_success = False
     while not image_success and len(inlines) > 0:
         cmd = inlines.pop(0) % width + " %s"
@@ -144,10 +144,10 @@ def inline_image(img_file, width):
 def terminal_image(img_file):
     # This code will try chafa first and, if it fails, try timg
     cmds = []
-    if CMDS["chafa"]:
-        cmds.append(CMDS["chafa"] + " -C on -d 0 --bg white -w 1")
-    if CMDS["timg"]:
-        cmds.append(CMDS["timg"] + " --loops=1 -C")
+    if _HAS_CHAFA:
+        cmds.append("chafa -C on -d 0 -w 1 -f sixel")
+    if _HAS_TIMG:
+        cmds.append("timg --loops=1 -C")
     image_success = False
     while not image_success and len(cmds) > 0:
         cmd = cmds.pop(0) + " %s"
