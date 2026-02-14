@@ -168,6 +168,31 @@ def needs_gi(inner):
 #red warning to print
 REDERROR="\x1b[1;31m"+_("Error: ")+"\x1b[0m"
 
+def parse_time(s):
+    """Convert time string with suffixes (d, h, m, s) to seconds."""
+    if not isinstance(s, str):
+        return None
+    s = s.strip().lower()
+    mult = 1
+    if s.endswith("d"):
+        mult = 86400
+        s = s[:-1]
+    elif s.endswith("h"):
+        mult = 3600
+        s = s[:-1]
+    elif s.endswith("m"):
+        mult = 60
+        s = s[:-1]
+    elif s.endswith("s"):
+        s = s[:-1]
+    
+    try:
+        # Check if float to allow logic later in do_set, but process ints/suffixes
+        if "." in s and mult == 1: return None
+        return int(float(s) * mult)
+    except ValueError:
+        return None
+
 class GeminiClient(cmd.Cmd):
     def __init__(self, completekey="tab", sync_only=False):
         super().__init__(completekey=completekey)
@@ -557,8 +582,8 @@ class GeminiClient(cmd.Cmd):
                 if value.lower() not in ("none", "end"):
                     print(_("Available linkmode are `none` and `end`."))
                     return
-            elif value.isnumeric():
-                value = int(value)
+            elif parse_time(value) is not None:
+                value = parse_time(value)
             elif value.lower() == "false":
                 value = False
             elif value.lower() == "true":
@@ -2308,11 +2333,10 @@ Use "view XX" where XX is a number to view information about link XX.
             return
         args = line.split()
         if len(args) > 0:
-            if not args[0].isdigit():
-                print(_("sync argument should be the cache validity expressed in seconds"))
+            validity = parse_time(args[0])
+            if validity is None:
+                print(_("sync argument should be a time (e.g. 60, 1m, 1h, 1d)"))
                 return
-            else:
-                validity = int(args[0])
         else:
             validity = 0
         self.call_sync(refresh_time=validity)
@@ -2591,7 +2615,10 @@ def main():
         if args.assume_yes:
             gc.onecmd("set accept_bad_ssl_certificates True")
         if args.cache_validity:
-            refresh_time = int(args.cache_validity)
+            refresh_time = parse_time(args.cache_validity)
+            if refresh_time is None:
+                print(_("Invalid cache validity time format"))
+                sys.exit(1)
         else:
             # if no refresh time, a default of 0 is used (which means "infinite")
             refresh_time = 0
