@@ -242,6 +242,7 @@ class GeminiClient(cmd.Cmd):
             "prompt_off": "OFF",
             "prompt_close": "> ",
             "gemini_images": True,
+            "use_cat": False,
         }
         self.set_prompt("ON")
         self.opencache.redirects = offblocklist.redirects
@@ -405,7 +406,7 @@ class GeminiClient(cmd.Cmd):
         # Use cache or mark as to_fetch if resource is not cached
         if handle and not self.sync_only:
             displayed, url = self.opencache.openk(
-                url, mode=mode, grep=grep, theme=self.theme,**params
+                url, mode=mode, grep=grep, theme=self.theme, use_cat=self.options["use_cat"],**params
             )
             modedurl = mode_url(url, mode)
             if not displayed:
@@ -1621,7 +1622,7 @@ Use "view XX" where XX is a number to view information about link XX.
             if urlmode and CMDS["xdg-open"]:
                 run(CMDS["xdg-open"] + " %s", parameter=u, direct_output=True)
             else:
-                self.opencache.openk(u, terminal=False)
+                self.opencache.openk(u, terminal=False, use_cat=self.options["use_cat"])
 
     def do_shell(self, line):
         """Send the content of the current page to the shell and pipe it.
