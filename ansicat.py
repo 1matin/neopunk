@@ -83,7 +83,8 @@ def load_FEED():
     return _DO_FEED
 
 _RENDER_IMAGE = False
-
+_HAS_TIMG = False
+_HAS_CHAFA = False
 # All this code to know if we render image inline or not
 #Do we have chafa >= 1.10 ?
 if CMDS["chafa"]:
@@ -96,6 +97,7 @@ if CMDS["chafa"]:
         chafa_major, chafa_minor, rest = output.split("\n")[0].split(" ")[-1].split(".")
         if int(chafa_major) >= 1 and int(chafa_minor) >= 10:
             _RENDER_IMAGE = True
+            _HAS_CHAFA = True
     except Exception:
         pass
 #Do we have timg?
@@ -107,8 +109,7 @@ if CMDS["timg"]:
     # We don’t deal with timg before 1.3.2 (looping options)
     if output and output[5:10] > "1.3.2":
         _RENDER_IMAGE = True
-if not _RENDER_IMAGE:
-    print(_("To render images inline, you need either chafa >= 1.10 or timg > 1.3.2"))
+        _HAS_TIMG = True
 
 # return ANSI text that can be show by less
 def inline_image(img_file, width):
