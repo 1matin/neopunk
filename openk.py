@@ -25,35 +25,16 @@ from offutils import (
         unmode_url, 
         init_config,
         send_email,
-        CMDS,
-        _LOCALE_DIR,
+    _LESS_RESTORE_POSITION,
+    _LOCALE_DIR,
         )
 
 gettext.bindtextdomain('offpunk', _LOCALE_DIR)
 gettext.textdomain('offpunk')
 _ = gettext.gettext
 
-less_version = 0
-if not shutil.which(CMDS["less"]):
-    print(_('Please install the pager "less" to run Offpunk.'))
-    print(_("If you wish to use another pager, send me an email !"))
-    print(
-        _('(I’m really curious to hear about people not having "less" on their system.)')
-    )
-    sys.exit()
-output = run(CMDS["less"] + " --version")
-# We get less Version (which is the only integer on the first line)
-words = output.split("\n")[0].split()
-less_version = 0
-for w in words:
-    # On macOS the version can be something like 581.2 not just an int:
-    if all(_.isdigit() for _ in w.split(".")):
-        less_version = int(w.split(".", 1)[0])
-# restoring position only works for version of less > 572
-if less_version >= 572:
-    _LESS_RESTORE_POSITION = True
-else:
-    _LESS_RESTORE_POSITION = False
+# `offutils` already performs pager detection and exposes
+# `_LESS_RESTORE_POSITION` when imported.
 
 
 # _DEFAULT_LESS = "less -EXFRfM -PMurl\ lines\ \%lt-\%lb/\%L\ \%Pb\%$ %s"
@@ -70,14 +51,9 @@ else:
 # --incsearch : incremental search starting rev581
 def less_cmd(file, histfile=None, cat=False, grep=None, use_actual_cat=False):
     less_prompt = "page %%d/%%D- lines %%lb/%%L - %%Pb\\%%"
-    if less_version >= 581:
-        less_base = CMDS["less"] + ' --incsearch --save-marks -~ -XRfWiS -P "%s"' % less_prompt
-    elif less_version >= 572:
-        less_base = CMDS["less"] + " --save-marks -XRfMWiS"
-    else:
-        less_base = CMDS["less"] + " -XRfMWiS"
-    _DEFAULT_LESS = less_base + " \"+''\" %s"
-    _DEFAULT_CAT = less_base + " -EF %s"
+    # `offutils` prepares `CMDS['less']` and `CMDS['cat']` with proper flags.
+    _DEFAULT_LESS = CMDS.get("less") or "less %s"
+    _DEFAULT_CAT = CMDS.get("cat") or "cat %s"
     _USE_CAT = "cat %s"
     if histfile:
         env = {"LESSHISTFILE": histfile}
