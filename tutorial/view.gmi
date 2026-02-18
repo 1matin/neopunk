@@ -112,17 +112,11 @@ cp url X
 
 ## Viewing images
 
-When browsing a page, images are "pixelated", even if you use a terminal that can display pictures. The reason is that the browsing of the page happens in "less", and less doesn’t support displaying pictures.
+Simply run `!cat` which prints whole page. Then run `view full` and
+images will be displayed inline.
 
-The workaround is to simply follow the picture link (by default in yellow) to see the picture in your terminal then go back to where you were reading.
-
-Imagine your are reading an article and want to see image with number 7:
-
-```
-(press q to quit less)
-7
-b
-```
+You can also add `set use_cat true` in your `offpunkrc` file and every
+time cat will be used instead of less.
 
 This requies a sixel-compatible terminal that can display images.
 
